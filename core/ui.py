@@ -11,8 +11,9 @@ class UI:
             "Wall": pygame.Rect(10, 10, 90, 40),
             "Router": pygame.Rect(110, 10, 90, 40),
             "Erase": pygame.Rect(210, 10, 90, 40),
-            "Save": pygame.Rect(310, 10, 90, 40),
-            "Load": pygame.Rect(410, 10, 90, 40),
+            "Import": pygame.Rect(310, 10, 90, 40),
+            "Save": pygame.Rect(410, 10, 90, 40),
+            "Load": pygame.Rect(510, 10, 90, 40),
         }
 
         self.selected_tool = "Wall"
@@ -39,6 +40,14 @@ class UI:
                 border_radius=8
             )
 
+            pygame.draw.rect(
+                screen,
+                BLACK,
+                rect,
+                2,
+                border_radius=8
+            )
+
             text = self.font.render(name, True, BLACK)
             text_rect = text.get_rect(center=rect.center)
 
@@ -49,14 +58,29 @@ class UI:
         pygame.draw.rect(
             screen,
             (230, 230, 230),
-            (0, HEIGHT - STATUSBAR_HEIGHT, WIDTH, STATUSBAR_HEIGHT)
+            (
+                0,
+                HEIGHT - STATUSBAR_HEIGHT,
+                WIDTH,
+                STATUSBAR_HEIGHT
+            )
         )
 
-        info = f"Signal: {signal:.0f}%   |   Routers: {routers}   |   Walls: {walls}"
+        info = (
+            f"Signal: {signal:.0f}%"
+            f"   |   Routers: {routers}"
+            f"   |   Walls: {walls}"
+        )
 
         text = self.font.render(info, True, BLACK)
 
-        screen.blit(text, (15, HEIGHT - 30))
+        screen.blit(
+            text,
+            (
+                15,
+                HEIGHT - 30
+            )
+        )
 
     def handle_click(self, pos):
 

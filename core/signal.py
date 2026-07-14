@@ -2,6 +2,7 @@ import pygame
 import math
 from constants import *
 
+
 class SignalEngine:
 
     def __init__(self):
@@ -32,12 +33,18 @@ class SignalEngine:
         elif strength > 0:
             return (255, 0, 0)
 
-        return WHITE
+        return None
 
     def draw(self, screen, routers, walls):
 
-        if len(routers) == 0:
+        if not routers:
             return
+
+        # Transparent layer for the heatmap
+        heatmap = pygame.Surface(
+            (WIDTH, HEIGHT),
+            pygame.SRCALPHA
+        )
 
         mouse_x, mouse_y = pygame.mouse.get_pos()
         hover_strength = 0
@@ -48,7 +55,6 @@ class SignalEngine:
 
                 best_strength = 0
 
-                # Check every router
                 for rx, ry in routers:
 
                     distance = math.sqrt(
@@ -60,9 +66,11 @@ class SignalEngine:
 
                     for wx, wy in walls:
 
-                        if min(rx, col) <= wx <= max(rx, col) and \
-                           min(ry, row) <= wy <= max(ry, row):
-
+                        if (
+                            min(rx, col) <= wx <= max(rx, col)
+                            and
+                            min(ry, row) <= wy <= max(ry, row)
+                        ):
                             wall_count += 1
 
                     strength = self.calculate_strength(
@@ -75,19 +83,30 @@ class SignalEngine:
 
                 color = self.get_color(best_strength)
 
-                pygame.draw.rect(
-                    screen,
-                    color,
-                    (
-                        col * GRID_SIZE,
-                        row * GRID_SIZE,
-                        GRID_SIZE,
-                        GRID_SIZE
-                    )
-                )
+                if color is not None:
 
-                if mouse_x // GRID_SIZE == col and mouse_y // GRID_SIZE == row:
+                    r, g, b = color
+
+                    pygame.draw.rect(
+                        heatmap,
+                        (r, g, b, 90),   # Transparency
+                        (
+                            col * GRID_SIZE,
+                            row * GRID_SIZE + TOOLBAR_HEIGHT,
+                            GRID_SIZE,
+                            GRID_SIZE
+                        )
+                    )
+
+                if (
+                    mouse_x // GRID_SIZE == col
+                    and
+                    (mouse_y - TOOLBAR_HEIGHT) // GRID_SIZE == row
+                ):
                     hover_strength = best_strength
+
+        # Draw transparent heatmap
+        screen.blit(heatmap, (0, 0))
 
         text = self.font.render(
             f"Signal: {hover_strength:.0f} %",
@@ -95,4 +114,7 @@ class SignalEngine:
             BLACK
         )
 
-        screen.blit(text, (10, 55))
+        screen.blit(
+            text,
+            (10, HEIGHT - STATUSBAR_HEIGHT + 10)
+        )

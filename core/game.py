@@ -1,12 +1,14 @@
 import pygame
 
 from constants import *
-from grid import draw_grid
-from wall import WallManager
-from router import RouterManager
-from signal import SignalEngine
-from ui import UI
-from save_manager import SaveManager
+
+from .wall import WallManager
+from .router import RouterManager
+from .signal import SignalEngine
+from .ui import UI
+from .save_manager import SaveManager
+from .floorplan import FloorPlan
+from .renderer import Renderer
 
 
 class Game:
@@ -26,6 +28,9 @@ class Game:
 
         self.ui = UI()
         self.save_manager = SaveManager()
+        self.floorplan = FloorPlan()
+
+        self.renderer = Renderer(self.screen)
 
         self.running = True
 
@@ -36,7 +41,7 @@ class Game:
             if event.type == pygame.QUIT:
                 self.running = False
 
-            if event.type == pygame.MOUSEBUTTONDOWN:
+            elif event.type == pygame.MOUSEBUTTONDOWN:
 
                 mouse_x, mouse_y = pygame.mouse.get_pos()
 
@@ -45,7 +50,10 @@ class Game:
 
                     button = self.ui.handle_click((mouse_x, mouse_y))
 
-                    if button == "Save":
+                    if button == "Import":
+                        self.floorplan.import_image()
+
+                    elif button == "Save":
                         self.save_manager.save(
                             self.wall_manager.get_walls(),
                             self.router_manager.get_routers()
@@ -59,6 +67,10 @@ class Game:
                             self.wall_manager.walls = walls
                             self.router_manager.routers = routers
 
+                    continue
+
+                # Ignore status bar
+                if mouse_y >= HEIGHT - STATUSBAR_HEIGHT:
                     continue
 
                 cell_x = mouse_x // GRID_SIZE
@@ -78,36 +90,22 @@ class Game:
 
     def draw(self):
 
-        self.screen.fill(WHITE)
-
-        self.signal_engine.draw(
-            self.screen,
-            self.router_manager.get_routers(),
-            self.wall_manager.get_walls()
+        self.renderer.render(
+            self.floorplan,
+            self.signal_engine,
+            self.router_manager,
+            self.wall_manager,
+            self.ui
         )
-
-        draw_grid(self.screen)
-
-        self.wall_manager.draw(self.screen)
-        self.router_manager.draw(self.screen)
-
-        self.ui.draw_toolbar(self.screen)
-
-        self.ui.draw_statusbar(
-            self.screen,
-            0,
-            len(self.router_manager.get_routers()),
-            len(self.wall_manager.get_walls())
-        )
-
-        pygame.display.flip()
 
     def run(self):
 
         while self.running:
 
             self.handle_events()
+
             self.draw()
+
             self.clock.tick(FPS)
 
         pygame.quit()
