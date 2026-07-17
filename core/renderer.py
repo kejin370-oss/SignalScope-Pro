@@ -6,9 +6,10 @@ from .grid import draw_grid
 
 class Renderer:
 
-    def __init__(self, screen):
+    def __init__(self, screen, camera):
 
         self.screen = screen
+        self.camera = camera
 
     def render(
         self,
@@ -21,29 +22,41 @@ class Renderer:
 
         self.screen.fill(WHITE)
 
-        # Floor plan
-        floorplan.draw(self.screen)
+        # -------- Floor Plan --------
+        floorplan.draw(
+            self.screen,
+            self.camera
+        )
 
-        # Heatmap
+        # -------- Signal Heatmap --------
         signal_engine.draw(
             self.screen,
             router_manager.get_routers(),
-            wall_manager.get_walls()
+            wall_manager.get_walls(),
+            self.camera
         )
 
-        # Grid
-        draw_grid(self.screen)
+        # -------- Grid --------
+        draw_grid(
+            self.screen,
+            self.camera
+        )
 
-        # Walls
-        wall_manager.draw(self.screen)
+        # -------- Walls --------
+        wall_manager.draw(
+            self.screen,
+            self.camera
+        )
 
-        # Routers
-        router_manager.draw(self.screen)
+        # -------- Routers --------
+        router_manager.draw(
+            self.screen,
+            self.camera
+        )
 
-        # Toolbar
+        # -------- UI --------
         ui.draw_toolbar(self.screen)
 
-        # Status Bar
         ui.draw_statusbar(
             self.screen,
             0,

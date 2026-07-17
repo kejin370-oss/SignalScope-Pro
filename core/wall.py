@@ -1,6 +1,7 @@
 import pygame
 from constants import *
 
+
 class WallManager:
 
     def __init__(self):
@@ -19,17 +20,32 @@ class WallManager:
     def get_walls(self):
         return self.walls
 
-    def draw(self, screen):
+    def draw(self, screen, camera):
 
         for wall in self.walls:
+
+            world_x = wall[0] * GRID_SIZE
+            world_y = wall[1] * GRID_SIZE
+
+            screen_x, screen_y = camera.world_to_screen(
+                world_x,
+                world_y
+            )
+
+            screen_y += TOOLBAR_HEIGHT
+
+            size = max(
+                2,
+                int(GRID_SIZE * camera.zoom)
+            )
 
             pygame.draw.rect(
                 screen,
                 BLACK,
                 (
-                    wall[0] * GRID_SIZE,
-                    wall[1] * GRID_SIZE + TOOLBAR_HEIGHT,
-                    GRID_SIZE,
-                    GRID_SIZE
+                    int(screen_x),
+                    int(screen_y),
+                    size,
+                    size
                 )
             )

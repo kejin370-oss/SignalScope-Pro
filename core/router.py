@@ -1,6 +1,7 @@
 import pygame
 from constants import *
 
+
 class RouterManager:
 
     def __init__(self):
@@ -17,24 +18,35 @@ class RouterManager:
     def get_routers(self):
         return self.routers
 
-    def draw(self, screen):
+    def draw(self, screen, camera):
 
         for router in self.routers:
 
-            center_x = (
+            world_x = (
                 router[0] * GRID_SIZE +
-                GRID_SIZE // 2
+                GRID_SIZE / 2
             )
 
-            center_y = (
+            world_y = (
                 router[1] * GRID_SIZE +
-                TOOLBAR_HEIGHT +
-                GRID_SIZE // 2
+                GRID_SIZE / 2
+            )
+
+            screen_x, screen_y = camera.world_to_screen(
+                world_x,
+                world_y
+            )
+
+            screen_y += TOOLBAR_HEIGHT
+
+            radius = max(
+                4,
+                int((GRID_SIZE / 3) * camera.zoom)
             )
 
             pygame.draw.circle(
                 screen,
                 GREEN,
-                (center_x, center_y),
-                GRID_SIZE // 3
+                (int(screen_x), int(screen_y)),
+                radius
             )

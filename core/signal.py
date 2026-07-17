@@ -35,18 +35,23 @@ class SignalEngine:
 
         return None
 
-    def draw(self, screen, routers, walls):
+    def draw(self, screen, routers, walls, camera):
 
         if not routers:
             return
 
-        # Transparent layer for the heatmap
         heatmap = pygame.Surface(
             (WIDTH, HEIGHT),
             pygame.SRCALPHA
         )
 
         mouse_x, mouse_y = pygame.mouse.get_pos()
+
+        world_mouse_x, world_mouse_y = camera.screen_to_world(
+            mouse_x,
+            mouse_y - TOOLBAR_HEIGHT
+        )
+
         hover_strength = 0
 
         for row in range(ROWS):
@@ -78,34 +83,41 @@ class SignalEngine:
                         wall_count
                     )
 
-                    if strength > best_strength:
-                        best_strength = strength
+                    best_strength = max(best_strength, strength)
 
                 color = self.get_color(best_strength)
 
                 if color is not None:
 
-                    r, g, b = color
+                    screen_x, screen_y = camera.world_to_screen(
+                        col * GRID_SIZE,
+                        row * GRID_SIZE
+                    )
+
+                    screen_y += TOOLBAR_HEIGHT
+
+                    size = max(
+                        2,
+                        int(GRID_SIZE * camera.zoom)
+                    )
 
                     pygame.draw.rect(
                         heatmap,
-                        (r, g, b, 90),   # Transparency
+                        (*color, 90),
                         (
-                            col * GRID_SIZE,
-                            row * GRID_SIZE + TOOLBAR_HEIGHT,
-                            GRID_SIZE,
-                            GRID_SIZE
+                            int(screen_x),
+                            int(screen_y),
+                            size,
+                            size
                         )
                     )
 
-                if (
-                    mouse_x // GRID_SIZE == col
-                    and
-                    (mouse_y - TOOLBAR_HEIGHT) // GRID_SIZE == row
-                ):
+                mouse_col = int(world_mouse_x // GRID_SIZE)
+                mouse_row = int(world_mouse_y // GRID_SIZE)
+
+                if mouse_col == col and mouse_row == row:
                     hover_strength = best_strength
 
-        # Draw transparent heatmap
         screen.blit(heatmap, (0, 0))
 
         text = self.font.render(

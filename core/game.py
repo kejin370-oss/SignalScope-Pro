@@ -9,6 +9,7 @@ from .ui import UI
 from .save_manager import SaveManager
 from .floorplan import FloorPlan
 from .renderer import Renderer
+from .camera import Camera
 
 
 class Game:
@@ -22,6 +23,10 @@ class Game:
 
         self.clock = pygame.time.Clock()
 
+        # Camera
+        self.camera = Camera()
+
+        # Managers
         self.wall_manager = WallManager()
         self.router_manager = RouterManager()
         self.signal_engine = SignalEngine()
@@ -30,7 +35,10 @@ class Game:
         self.save_manager = SaveManager()
         self.floorplan = FloorPlan()
 
-        self.renderer = Renderer(self.screen)
+        self.renderer = Renderer(
+            self.screen,
+            self.camera
+        )
 
         self.running = True
 
@@ -41,7 +49,25 @@ class Game:
             if event.type == pygame.QUIT:
                 self.running = False
 
+            # ----------------------------
+            # Mouse Wheel Zoom
+            # ----------------------------
+            elif event.type == pygame.MOUSEWHEEL:
+
+                if event.y > 0:
+                    self.camera.zoom_in()
+                else:
+                    self.camera.zoom_out()
+
+            # ----------------------------
+            # Mouse Button Down
+            # ----------------------------
             elif event.type == pygame.MOUSEBUTTONDOWN:
+
+                # Middle Mouse = Pan
+                if event.button == 2:
+                    self.camera.start_drag(event.pos)
+                    continue
 
                 mouse_x, mouse_y = pygame.mouse.get_pos()
 
@@ -69,12 +95,18 @@ class Game:
 
                     continue
 
-                # Ignore status bar
+                # Ignore Status Bar
                 if mouse_y >= HEIGHT - STATUSBAR_HEIGHT:
                     continue
 
-                cell_x = mouse_x // GRID_SIZE
-                cell_y = (mouse_y - TOOLBAR_HEIGHT) // GRID_SIZE
+                # Convert Screen -> World Coordinates
+                world_x, world_y = self.camera.screen_to_world(
+                    mouse_x,
+                    mouse_y - TOOLBAR_HEIGHT
+                )
+
+                cell_x = int(world_x // GRID_SIZE)
+                cell_y = int(world_y // GRID_SIZE)
 
                 tool = self.ui.get_tool()
 
@@ -87,6 +119,21 @@ class Game:
                 elif tool == "Erase":
                     self.wall_manager.remove_wall(cell_x, cell_y)
                     self.router_manager.remove_router(cell_x, cell_y)
+
+            # ----------------------------
+            # Mouse Button Up
+            # ----------------------------
+            elif event.type == pygame.MOUSEBUTTONUP:
+
+                if event.button == 2:
+                    self.camera.stop_drag()
+
+            # ----------------------------
+            # Mouse Motion
+            # ----------------------------
+            elif event.type == pygame.MOUSEMOTION:
+
+                self.camera.drag(event.pos)
 
     def draw(self):
 

@@ -7,18 +7,34 @@ class Camera:
         self.offset_x = 0
         self.offset_y = 0
 
-    def zoom_in(self):
+        self.dragging = False
+        self.last_mouse = (0, 0)
 
+    def zoom_in(self):
         self.zoom = min(3.0, self.zoom + 0.1)
 
     def zoom_out(self):
-
         self.zoom = max(0.5, self.zoom - 0.1)
 
-    def move(self, dx, dy):
+    def start_drag(self, pos):
+        self.dragging = True
+        self.last_mouse = pos
+
+    def stop_drag(self):
+        self.dragging = False
+
+    def drag(self, pos):
+
+        if not self.dragging:
+            return
+
+        dx = pos[0] - self.last_mouse[0]
+        dy = pos[1] - self.last_mouse[1]
 
         self.offset_x += dx
         self.offset_y += dy
+
+        self.last_mouse = pos
 
     def world_to_screen(self, x, y):
 

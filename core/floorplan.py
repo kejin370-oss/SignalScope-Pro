@@ -10,6 +10,7 @@ class FloorPlan:
 
     def __init__(self):
 
+        self.original_image = None
         self.image = None
         self.image_path = None
 
@@ -36,25 +37,40 @@ class FloorPlan:
 
         self.image_path = filename
 
-        image = pygame.image.load(filename).convert()
+        self.original_image = pygame.image.load(filename).convert()
 
         self.image = pygame.transform.scale(
-            image,
+            self.original_image,
             (
                 WIDTH,
                 HEIGHT - TOOLBAR_HEIGHT - STATUSBAR_HEIGHT
             )
         )
 
-        # Detect walls automatically
         self.detected_walls = self.detector.detect(filename)
 
-    def draw(self, screen):
+    def draw(self, screen, camera):
 
-        if self.image:
+        if self.image is None:
+            return
 
-            screen.blit(
-                self.image,
-                (0, TOOLBAR_HEIGHT)
+        width = int(self.image.get_width() * camera.zoom)
+        height = int(self.image.get_height() * camera.zoom)
+
+        if width <= 0 or height <= 0:
+            return
+
+        scaled = pygame.transform.smoothscale(
+            self.image,
+            (width, height)
+        )
+
+        screen.blit(
+            scaled,
+            (
+                int(camera.offset_x),
+                int(camera.offset_y + TOOLBAR_HEIGHT)
             )
-            self.detector.draw_debug(screen)
+        )
+
+        self.detector.draw_debug(screen)
